@@ -1,0 +1,37 @@
+import { ArrowUpRight, Trophy } from "lucide-react";
+import type { Project } from "@/data/portfolio";
+import { usePointerTilt } from "@/hooks/use-pointer-tilt";
+
+/** Card de projeto: inteiro clicável (botão), com inclinação e brilho ao passar o mouse. */
+export function ProjectCard({ project, index, onOpen }: { project: Project; index: number; onOpen: () => void }) {
+  const tilt = usePointerTilt();
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      {...tilt}
+      className="tilt-card group relative flex h-full w-full flex-col rounded-xl border border-border bg-card p-7 text-left shadow-card hover:border-primary/50 focus-visible:border-primary focus-visible:outline-hidden active:scale-[0.99]"
+    >
+      <div className="flex items-start justify-between gap-4">
+        <span className="font-mono text-xs text-muted-foreground">P.0{index + 1}</span>
+        <ArrowUpRight className="size-5 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary" />
+      </div>
+      <p className="mt-6 font-mono text-[11px] tracking-[0.15em] text-primary uppercase">{project.tag}</p>
+      <h3 className="mt-2 font-display text-xl font-semibold text-foreground md:text-2xl">{project.title}</h3>
+      <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{project.summary}</p>
+      {project.highlight && (
+        <p className="mt-5 inline-flex w-fit items-center gap-2 rounded-md bg-accent px-3 py-1.5 text-xs font-medium text-accent-foreground">
+          <Trophy className="size-3.5" /> {project.highlight}
+        </p>
+      )}
+      <ul className="mt-auto flex flex-wrap gap-1.5 pt-6">
+        {project.stack.map((s) => (
+          <li key={s} className="rounded border border-border px-2 py-0.5 font-mono text-[11px] text-muted-foreground">
+            {s}
+          </li>
+        ))}
+      </ul>
+      <span className="mt-5 text-xs text-primary">Ver detalhes →</span>
+    </button>
+  );
+}
