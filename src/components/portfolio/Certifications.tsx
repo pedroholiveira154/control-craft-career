@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Award, ExternalLink, FileText, X } from "lucide-react";
 import { certificacoes, type Certificacao } from "@/data/certificacoes";
 import { cn } from "@/lib/utils";
-import { Reveal } from "./Reveal";
+import { Reveal, stagger } from "./Reveal";
 import { SectionHeading } from "./SectionHeading";
 
 /** Quantidade exibida por vez; "Mostrar mais" carrega o próximo lote. */
@@ -52,7 +52,7 @@ export function Certifications() {
                       setVisible(PAGE);
                     }}
                     className={cn(
-                      "rounded-full border px-3 py-1.5 font-mono text-xs transition-colors",
+                      "rounded-full border px-3 py-1.5 font-mono text-xs transition-colors focus-visible:border-primary focus-visible:outline-hidden active:scale-[0.97]",
                       filter === name
                         ? "border-primary bg-primary/10 text-primary"
                         : "border-border text-muted-foreground hover:text-foreground",
@@ -63,18 +63,19 @@ export function Certifications() {
                 ))}
               </div>
             )}
+            <Reveal group>
             <ul className="grid auto-rows-fr gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {list.slice(0, visible).map((c, i) => (
-                <li key={c.id} className="h-full">
-                  <Reveal delay={(i % PAGE) * 60} className="h-full">
+                <li key={c.id} className="reveal-item h-full" style={stagger(i % PAGE)}>
+                  <div className="h-full">
                     <button
                       type="button"
                       onClick={() => setSelected(c)}
-                      className="group flex h-full w-full flex-col overflow-hidden rounded-xl border border-border bg-card text-left transition hover:-translate-y-0.5 hover:border-primary/50 active:scale-[0.98]"
+                      className="group flex h-full w-full flex-col overflow-hidden rounded-xl border border-border bg-card text-left transition duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-card focus-visible:border-primary focus-visible:outline-hidden active:scale-[0.98]"
                     >
                       <div className="aspect-[16/10] w-full overflow-hidden border-b border-border bg-muted">
                         {c.imagem ? (
-                          <img src={c.imagem} alt="" loading="lazy" className="size-full object-contain transition-transform duration-500 ease-out group-hover:scale-105" />
+                          <img src={c.imagem} alt="" loading="lazy" className="zoom-img size-full object-contain" />
                         ) : (
                           <div className="grid size-full place-items-center bg-blueprint">
                             <Award className="size-8 text-primary/70" />
@@ -89,10 +90,11 @@ export function Certifications() {
                         {c.descricao && <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">{c.descricao}</p>}
                       </div>
                     </button>
-                  </Reveal>
+                  </div>
                 </li>
               ))}
             </ul>
+            </Reveal>
             {list.length > visible && (
               <div className="mt-10 text-center">
                 <button

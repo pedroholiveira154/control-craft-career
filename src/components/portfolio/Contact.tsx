@@ -1,6 +1,6 @@
 import { FileText, Github, Instagram, Linkedin, Mail } from "lucide-react";
 import { profile } from "@/data/portfolio";
-import { Reveal } from "./Reveal";
+import { Reveal, stagger } from "./Reveal";
 import { SectionHeading } from "./SectionHeading";
 
 /** E-mail, redes profissionais e currículo. */
@@ -23,25 +23,25 @@ export function Contact() {
             Aberto a estágios e oportunidades em automação, engenharia e tecnologia.
           </p>
         </Reveal>
-        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:max-w-3xl">
+        <Reveal group className="mt-10 grid gap-4 sm:grid-cols-2 lg:max-w-3xl">
           {items.map(({ label, value, href, Icon }, i) => (
-            <Reveal key={label} delay={i * 60}>
+            <div key={label} className="reveal-item" style={stagger(i)}>
               <a
                 href={href}
                 target={href.startsWith("http") ? "_blank" : undefined}
                 rel="noopener noreferrer"
                 aria-label={`${label}: ${value}`}
-                className="group flex h-full items-center gap-4 rounded-xl border border-border bg-card p-5 transition hover:-translate-y-0.5 hover:border-primary/50 active:scale-[0.98]"
+                className="group flex h-full items-center gap-4 rounded-xl border border-border bg-card p-5 transition duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-card focus-visible:border-primary focus-visible:outline-hidden active:scale-[0.98]"
               >
-                <Icon className="size-5 shrink-0 text-primary" />
+                <Icon className="size-5 shrink-0 text-primary transition-transform duration-300 group-hover:scale-110" />
                 <span className="min-w-0">
                   <span className="block text-sm font-medium text-foreground">{label}</span>
                   <span className="block truncate text-xs text-muted-foreground group-hover:text-primary">{value}</span>
                 </span>
               </a>
-            </Reveal>
+            </div>
           ))}
-        </div>
+        </Reveal>
       </div>
       <footer className="border-t border-border py-8 text-center font-mono text-xs text-muted-foreground">
         © {new Date().getFullYear()} {profile.name}

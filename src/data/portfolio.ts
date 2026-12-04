@@ -35,6 +35,8 @@ export const profile = {
 };
 
 export const about = {
+  /** Frase curta da abertura e título da seção Sobre. */
+  tagline: "Do código ao chão de fábrica",
   paragraphs: [
     "Minha trajetória começou na formação técnica no SENAI, onde descobri que o que mais me motiva não é apenas escrever código, mas entender como sistemas, equipamentos e processos se conectam.",
     "Desenvolvi aplicações web completas, participei por cerca de dois anos da Olimpíada Brasileira de Robótica e atuei em Governança de TI na JSL. Cada experiência reforçou o mesmo direcionamento: a Engenharia de Controle e Automação.",

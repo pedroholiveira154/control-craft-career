@@ -176,59 +176,129 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 @utility text-gold { background: var(--gradient-gold); background-clip: text; color: transparent; }
 @utility shadow-card { box-shadow: var(--shadow-card); }
 
-/* Revelação ao rolar: o hook use-reveal adiciona data-visible */
-.reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
+/* Linguagem de movimento única: mesma curva e tempos em todo o site */
+:root { --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --dur-in: .8s; --stagger: 110ms; }
+
+/* Altura da abertura: 100vh como reserva para navegadores sem suporte a svh */
+.hero-screen { min-height: 100vh; min-height: 100svh; }
+
+/*
+ * Revelação ao rolar (use-reveal adiciona data-visible).
+ * Os estados ocultos só valem com JavaScript ativo: se o script falhar, tudo fica visível.
+ */
+@media (scripting: enabled) {
+  .reveal { opacity: 0; transform: translate3d(0, 26px, 0); }
+  .reveal-group .reveal-item { opacity: 0; transform: translate3d(0, 24px, 0); }
+  .reveal-group .reveal-line { transform: scaleX(0); }
+  .timeline-content { opacity: 0; transform: translate3d(-10px, 14px, 0); }
+  .reveal-group .edu-line { transform: scaleX(0); }
+}
+.reveal { transition: opacity var(--dur-in) var(--ease-out), transform var(--dur-in) var(--ease-out); }
 .reveal[data-visible="true"] { opacity: 1; transform: none; }
+.reveal-group .reveal-item {
+  transition: opacity var(--dur-in) var(--ease-out), transform var(--dur-in) var(--ease-out);
+  transition-delay: calc(var(--i, 0) * var(--stagger));
+}
+.reveal-group[data-visible="true"] .reveal-item { opacity: 1; transform: none; }
+.reveal-line { transform-origin: left; transition: transform .9s var(--ease-out); transition-delay: calc(var(--i, 0) * var(--stagger)); }
+.reveal-group[data-visible="true"] .reveal-line { transform: scaleX(1); }
 
 /* Card com brilho que segue o cursor (variáveis --mx/--my definidas em use-pointer-tilt) */
-.tilt-card { transform: perspective(900px) translateY(var(--lift,0px)) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)); transition: transform .25s ease, border-color .25s ease, box-shadow .3s ease; }
-/* Elevação discreta do card, com sombra e contorno dourado */
+.tilt-card { transform: perspective(900px) translate3d(0, var(--lift, 0px), 0) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform .35s var(--ease-out), border-color .3s ease, box-shadow .35s ease; }
 .tilt-card:hover, .tilt-card:focus-visible { --lift: -6px; box-shadow: 0 30px 50px -26px oklch(0 0 0 / 85%), 0 0 0 1px color-mix(in oklab, var(--primary) 30%, transparent); }
-.tilt-card::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .3s;
-  background: radial-gradient(360px circle at var(--mx,50%) var(--my,50%), oklch(0.78 0.11 80 / 10%), transparent 60%); }
-.tilt-card:hover::before, .tilt-card:focus-within::before { opacity: 1; }
+.tilt-card::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .35s;
+  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), color-mix(in oklab, var(--primary) 11%, transparent), transparent 60%); }
+.tilt-card:hover::before, .tilt-card:focus-visible::before { opacity: 1; }
+/* Inclinação só em dispositivos com mouse */
+@media (hover: none) { .tilt-card { --rx: 0deg !important; --ry: 0deg !important; } }
 
-/* Entrada do início: surge de baixo para cima, em sequência (atraso definido por elemento) */
-@keyframes hero-in { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
-.hero-in { animation: hero-in .7s cubic-bezier(.2,.7,.2,1) both; }
+/* Filete dourado no topo dos cartões de competências */
+.card-topline { position: absolute; inset: 0 0 auto; height: 1px; background: var(--gradient-gold); transform: scaleX(0); transform-origin: left; transition: transform .5s var(--ease-out); }
+.group:hover > .card-topline { transform: scaleX(1); }
+
+/* Zoom de imagem limitado ao contêiner (o pai tem overflow: hidden) */
+.zoom-img { transition: transform .7s var(--ease-out); }
+.group:hover .zoom-img, .group:focus-visible .zoom-img { transform: scale(1.05); }
+
+/* Botões: estados de hover, foco e clique consistentes; brilho dourado nos principais */
+.btn-base { transition: background-color .25s ease, border-color .25s ease, color .25s ease, box-shadow .3s ease, filter .25s ease; }
+.btn-base:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+.btn-gold:hover { filter: brightness(1.08); box-shadow: 0 10px 30px -10px color-mix(in oklab, var(--primary) 60%, transparent); }
+
+/* Botão magnético: desloca via variáveis (use-magnetic); o retorno é suave */
+.magnetic { transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0); transition: transform .45s var(--ease-out), background-color .25s ease, border-color .25s ease, color .25s ease, box-shadow .3s ease, filter .25s ease; }
+.magnetic[data-magnet="on"] { transition-duration: .18s, .25s, .25s, .25s, .3s, .25s; }
+
+/* Entrada da abertura: foto primeiro, depois luz e textos (atraso definido por elemento) */
+@keyframes hero-in { from { opacity: 0; transform: translate3d(0, 24px, 0); } to { opacity: 1; transform: none; } }
+.hero-in { animation: hero-in .85s var(--ease-out) both; }
+@keyframes hero-photo-in { from { opacity: 0; transform: scale(1.08); } to { opacity: 1; transform: scale(1); } }
+.hero-photo { animation: hero-photo-in 2.2s var(--ease-out) both; transform-origin: 50% 30%; }
+.hero-rule { background: var(--gradient-gold); }
 
 /* Cursor do efeito de digitação */
 @keyframes caret-blink { 50% { opacity: 0; } }
 .type-caret { display: inline-block; width: 2px; height: 1em; margin-left: 3px; vertical-align: -0.12em; background: var(--primary); animation: caret-blink 1s steps(1) infinite; }
 
 /* Manchas de luz douradas que se deslocam lentamente ao fundo */
-@keyframes glow-drift { from { transform: translate3d(-6%, -4%, 0) scale(1); } to { transform: translate3d(6%, 5%, 0) scale(1.15); } }
-.hero-glow { position: absolute; border-radius: 9999px; pointer-events: none; filter: blur(70px); will-change: transform;
-  background: radial-gradient(circle, color-mix(in oklab, var(--primary) 16%, transparent), transparent 70%);
-  animation: glow-drift 22s ease-in-out infinite alternate; }
+@keyframes glow-drift { from { translate: -6% -4%; scale: 1; } to { translate: 6% 5%; scale: 1.15; } }
+.hero-glow { position: absolute; border-radius: 9999px; pointer-events: none; filter: blur(70px);
+  background: radial-gradient(circle, color-mix(in oklab, var(--primary) 18%, transparent), transparent 70%);
+  animation: hero-in 1.2s var(--ease-out) both, glow-drift 22s ease-in-out infinite alternate; }
+.hero-glow-alt { animation-duration: 1.2s, 28s; animation-direction: normal, alternate-reverse; opacity: .7; }
 
-/* Linha dourada que cresce da esquerda para a direita nos links do menu */
+/* Luz suave que liga a abertura à apresentação, evitando um corte seco entre blocos */
+.section-glow::before { content: ""; position: absolute; inset: 0 -20% auto; height: 60%; pointer-events: none; z-index: -1;
+  background: radial-gradient(ellipse at 20% 0%, color-mix(in oklab, var(--primary) 7%, transparent), transparent 65%); }
+
+/* Menu: linha no hover/foco e indicador compartilhado que desliza até o item ativo */
 .nav-link { position: relative; }
-.nav-link::after { content: ""; position: absolute; left: .75rem; right: .75rem; bottom: .3rem; height: 1px; background: var(--primary);
-  transform: scaleX(0); transform-origin: left; transition: transform .3s ease; }
-.nav-link:hover::after, .nav-link:focus-visible::after, .nav-link[aria-current="true"]::after { transform: scaleX(1); }
+.nav-link::after { content: ""; position: absolute; left: .75rem; right: .75rem; bottom: .3rem; height: 1px; background: color-mix(in oklab, var(--foreground) 45%, transparent);
+  transform: scaleX(0); transform-origin: left; transition: transform .35s var(--ease-out); }
+.nav-link:hover::after, .nav-link:focus-visible::after { transform: scaleX(1); }
+.nav-link[aria-current="true"]::after { transform: scaleX(0); }
+.nav-link:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.nav-indicator { position: absolute; left: 0; bottom: .3rem; height: 1px; pointer-events: none; background: var(--gradient-gold);
+  box-shadow: 0 0 10px color-mix(in oklab, var(--primary) 60%, transparent);
+  transition: transform .5s var(--ease-out), width .5s var(--ease-out), opacity .3s ease; }
 
 /* Linha do tempo: preenchimento controlado por --progress (use-timeline-progress) */
-.timeline-fill { transform: scaleY(var(--progress, 0)); transform-origin: top; transition: transform .25s linear; }
-.timeline-dot { transition: background-color .4s ease, box-shadow .4s ease, transform .4s ease; }
-[data-reached="true"] > .timeline-dot { background: var(--primary); transform: scale(1.15);
-  box-shadow: 0 0 0 5px color-mix(in oklab, var(--primary) 16%, transparent); }
+.timeline-fill { transform: scaleY(var(--progress, 0)); transform-origin: top; transition: transform .25s linear;
+  box-shadow: 0 0 8px color-mix(in oklab, var(--primary) 50%, transparent); }
+.timeline-dot { transition: background-color .4s ease, box-shadow .4s ease, transform .4s var(--ease-out); }
+[data-reached="true"] > .timeline-dot { background: var(--primary); transform: scale(1.2);
+  box-shadow: 0 0 0 5px color-mix(in oklab, var(--primary) 16%, transparent), 0 0 14px color-mix(in oklab, var(--primary) 50%, transparent); }
+.timeline-content { transition: opacity .7s var(--ease-out) .08s, transform .7s var(--ease-out) .08s; }
+[data-reached="true"] > .timeline-content { opacity: 1; transform: none; }
+.timeline-date { transition: color .5s ease; }
+[data-reached="true"] .timeline-date { color: var(--primary); }
 
+/* Formação: linha horizontal se preenche e os marcadores acendem com a entrada dos cartões */
+.edu-line { transform-origin: left; transition: transform 1.4s var(--ease-out) .15s; }
+.reveal-group[data-visible="true"] .edu-line { transform: scaleX(1); }
+.edu-dot { transition: box-shadow .6s ease, border-color .6s ease; transition-delay: calc(var(--i, 0) * var(--stagger) + .3s); }
+.reveal-group[data-visible="true"] .edu-dot { border-color: var(--primary); box-shadow: 0 0 0 5px color-mix(in oklab, var(--primary) 12%, transparent); }
+
+/* Diálogos: entrada animada do conteúdo e do fundo */
+@keyframes dialog-in { from { opacity: 0; transform: translate3d(0, 16px, 0) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+dialog[open] { animation: dialog-in .45s var(--ease-out); }
+dialog[open]::backdrop { animation: backdrop-in .35s ease; }
 dialog::backdrop { background: oklch(0 0 0 / 70%); backdrop-filter: blur(4px); }
 
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .reveal { opacity: 1; transform: none; transition: none; }
-  .tilt-card { transform: none !important; }
-  .hero-glow, .type-caret { animation: none; }
-  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
-}
-
-/* Hero em tela cheia: aproximação lenta da foto (efeito Ken Burns) e indicador de rolagem */
-@keyframes hero-zoom { from { transform: scale(1.12); } to { transform: scale(1); } }
-.hero-photo { animation: hero-zoom 2.4s cubic-bezier(.2,.7,.2,1) both; }
+/* Indicador de rolagem */
 @keyframes scroll-cue { 0% { transform: translateY(-100%); } 100% { transform: translateY(200%); } }
 .scroll-cue::after { content: ""; position: absolute; inset: 0; background: var(--primary); animation: scroll-cue 1.8s ease-in-out infinite; }
+@keyframes chevron-bob { 0%, 100% { transform: translateY(0); opacity: .6; } 50% { transform: translateY(4px); opacity: 1; } }
+.scroll-chevron { animation: chevron-bob 1.8s ease-in-out infinite; }
+
+/* Movimento reduzido: tudo visível e estático */
 @media (prefers-reduced-motion: reduce) {
-  .hero-photo, .scroll-cue::after { animation: none; }
+  html { scroll-behavior: auto; }
+  .reveal, .reveal-group .reveal-item, .timeline-content { opacity: 1 !important; transform: none !important; }
+  .reveal-line, .edu-line { transform: none !important; }
+  .tilt-card, .magnetic { transform: none !important; }
+  .hero-glow, .type-caret, .hero-photo, .scroll-cue::after, .scroll-chevron { animation: none; }
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }

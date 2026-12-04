@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { navItems, profile } from "@/data/portfolio";
 import { cn } from "@/lib/utils";
@@ -8,6 +8,19 @@ export function Navbar() {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState("");
   const [scrolled, setScrolled] = useState(false);
+  const listRef = useRef<HTMLUListElement>(null);
+  const [bar, setBar] = useState<{ x: number; w: number } | null>(null);
+
+  // Indicador compartilhado: desliza até o link ativo (mede posição e largura reais)
+  useIsoLayoutEffect(() => {
+    const measure = () => {
+      const link = listRef.current?.querySelector<HTMLElement>(`a[href="#${active}"]`);
+      setBar(link ? { x: link.offsetLeft + 12, w: link.offsetWidth - 24 } : null);
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [active]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -15,10 +28,14 @@ export function Navbar() {
     window.addEventListener("scroll", onScroll, { passive: true });
     // Observa as seções para saber qual está no centro da tela
     const observer = new IntersectionObserver(
-      (entries) => entries.forEach((en) => en.isIntersecting && setActive(en.target.id)),
+      (entries) =>
+        entries.forEach((en) => {
+          if (en.isIntersecting) setActive(navItems.some((n) => n.id === en.target.id) ? en.target.id : "");
+        }),
       { rootMargin: "-45% 0px -50% 0px" },
     );
-    navItems.forEach(({ id }) => {
+    // A abertura e a apresentação também são observadas, para limpar o destaque no topo
+    ["inicio", "apresentacao", ...navItems.map((n) => n.id)].forEach((id) => {
       const el = document.getElementById(id);
       if (el) observer.observe(el);
     });
@@ -40,7 +57,7 @@ export function Navbar() {
           {profile.shortName}
           <span className="text-primary">.</span>
         </a>
-        <ul className="hidden gap-1 md:flex">
+        <ul ref={listRef} className="relative hidden gap-1 md:flex">
           {navItems.map((item) => (
             <li key={item.id}>
               <a
@@ -55,6 +72,11 @@ export function Navbar() {
               </a>
             </li>
           ))}
+          <li
+            aria-hidden="true"
+            className="nav-indicator"
+            style={{ transform: `translateX(${bar?.x ?? 0}px)`, width: bar?.w ?? 0, opacity: bar ? 1 : 0 }}
+          />
         </ul>
         <button
           type="button"
@@ -84,3 +106,6 @@ export function Navbar() {
     </header>
   );
 }
+
+/** useLayoutEffect no navegador e useEffect no servidor (evita aviso no SSR). */
+const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;

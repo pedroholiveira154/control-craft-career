@@ -1,11 +1,27 @@
 import { useEffect, useRef } from "react";
 
-type Dot = { x: number; y: number; vx: number; vy: number; r: number; phase: number };
+/** Partícula com profundidade: camadas mais próximas são maiores, mais claras e mais rápidas. */
+type Dot = { x: number; y: number; z: number; vx: number; vy: number; r: number; phase: number; wobble: number };
+
+const makeDot = (w: number, h: number): Dot => {
+  const z = Math.random(); // 0 = fundo, 1 = primeiro plano
+  return {
+    x: Math.random() * w,
+    y: Math.random() * h,
+    z,
+    vx: (Math.random() - 0.5) * (0.06 + z * 0.14),
+    vy: -(0.04 + z * 0.22 + Math.random() * 0.05),
+    r: 0.5 + z * 1.8 + Math.random() * 0.4,
+    phase: Math.random() * Math.PI * 2,
+    wobble: 0.15 + Math.random() * 0.35,
+  };
+};
 
 /**
- * Fundo de partículas douradas, lentas e de baixa intensidade.
- * O desenho pausa quando a seção sai da tela ou a aba fica oculta, e não
- * roda quando o visitante prefere movimento reduzido.
+ * Fundo de partículas douradas em camadas, lentas e de baixa intensidade.
+ * - Densidade proporcional à área, com teto; devicePixelRatio limitado a 2.
+ * - ResizeObserver ajusta o canvas sem recriar as partículas existentes.
+ * - Pausa fora da tela, com a aba oculta, e não roda com movimento reduzido.
  */
 export function Particles() {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -25,33 +41,39 @@ export function Particles() {
     let visible = true;
 
     const resize = () => {
-      width = canvas.clientWidth;
-      height = canvas.clientHeight;
-      canvas.width = width * dpr;
-      canvas.height = height * dpr;
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      if (w === width && h === height) return;
+      // Reposiciona proporcionalmente as partículas existentes
+      for (const d of dots) {
+        d.x = width ? (d.x / width) * w : d.x;
+        d.y = height ? (d.y / height) * h : d.y;
+      }
+      width = w;
+      height = h;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      // Quantidade proporcional à área, com teto para preservar o desempenho
-      const count = Math.min(70, Math.round((width * height) / 22000));
-      dots = Array.from({ length: count }, () => ({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        vx: (Math.random() - 0.5) * 0.18,
-        vy: -0.05 - Math.random() * 0.15,
-        r: 0.6 + Math.random() * 1.4,
-        phase: Math.random() * Math.PI * 2,
-      }));
+      const target = Math.min(80, Math.round((w * h) / 18000));
+      if (dots.length > target) dots = dots.slice(0, target);
+      while (dots.length < target) dots.push(makeDot(w, h));
     };
 
     const draw = (time: number) => {
       ctx.clearRect(0, 0, width, height);
       ctx.fillStyle = color;
       for (const d of dots) {
-        d.x += d.vx;
+        // Pequena oscilação lateral muda a direção de forma orgânica
+        d.x += d.vx + Math.sin(time / 2600 + d.phase) * d.wobble * 0.12;
         d.y += d.vy;
-        if (d.y < -4) d.y = height + 4;
-        if (d.x < -4) d.x = width + 4;
-        if (d.x > width + 4) d.x = -4;
-        ctx.globalAlpha = 0.12 + 0.22 * (0.5 + 0.5 * Math.sin(time / 1400 + d.phase));
+        if (d.y < -6) {
+          d.y = height + 6;
+          d.x = Math.random() * width;
+        }
+        if (d.x < -6) d.x = width + 6;
+        if (d.x > width + 6) d.x = -6;
+        const pulse = 0.5 + 0.5 * Math.sin(time / (1200 + d.z * 900) + d.phase);
+        ctx.globalAlpha = (0.08 + d.z * 0.22) * (0.55 + 0.45 * pulse);
         ctx.beginPath();
         ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
         ctx.fill();
@@ -69,18 +91,19 @@ export function Particles() {
     };
 
     resize();
-    const observer = new IntersectionObserver(([entry]) => {
+    const io = new IntersectionObserver(([entry]) => {
       visible = entry?.isIntersecting ?? true;
       sync();
     });
-    observer.observe(canvas);
-    window.addEventListener("resize", resize);
+    io.observe(canvas);
+    const ro = new ResizeObserver(resize);
+    ro.observe(canvas);
     document.addEventListener("visibilitychange", sync);
     sync();
     return () => {
       cancelAnimationFrame(frame);
-      observer.disconnect();
-      window.removeEventListener("resize", resize);
+      io.disconnect();
+      ro.disconnect();
       document.removeEventListener("visibilitychange", sync);
     };
   }, []);
