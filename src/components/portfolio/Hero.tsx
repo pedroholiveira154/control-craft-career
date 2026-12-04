@@ -1,74 +1,59 @@
-import { useRef, type PointerEvent } from "react";
 import { ArrowDown, FileText } from "lucide-react";
 import { profile } from "@/data/portfolio";
 import { useTypewriter } from "@/hooks/use-typewriter";
 import { Particles } from "./Particles";
 
-/** Blocos do diagrama: representam a cadeia que o portfólio conecta. */
-const blocks = [
-  { code: "HW", label: "Hardware", depth: 10 },
-  { code: "SW", label: "Software", depth: 18 },
-  { code: "DT", label: "Dados", depth: 14 },
-  { code: "PR", label: "Processo", depth: 8 },
-];
-
 /**
- * Seção inicial: a foto vem primeiro e as informações ficam logo abaixo.
- * Cada elemento entra em sequência (fade + slide), o texto de atuação é
- * digitado e o diagrama de blocos acompanha o cursor com parallax discreto.
+ * Seção inicial em tela cheia: a foto ocupa todo o fundo e o nome aparece
+ * em destaque por cima. Em telas pequenas o nome vira as iniciais (P.H.).
+ * Cada elemento entra em sequência (fade + slide) e a área de atuação é digitada.
  */
 export function Hero() {
-  const diagramRef = useRef<HTMLDivElement>(null);
   const typed = useTypewriter(profile.typedAreas);
-
-  const onMove = (e: PointerEvent<HTMLElement>) => {
-    if (e.pointerType === "touch" || !diagramRef.current) return;
-    const r = e.currentTarget.getBoundingClientRect();
-    diagramRef.current.style.setProperty("--px", `${(e.clientX - r.left) / r.width - 0.5}`);
-    diagramRef.current.style.setProperty("--py", `${(e.clientY - r.top) / r.height - 0.5}`);
-  };
 
   /** Atraso de entrada de cada bloco, em milissegundos. */
   const enter = (ms: number) => ({ animationDelay: `${ms}ms` });
 
   return (
-    <section
-      id="inicio"
-      onPointerMove={onMove}
-      className="relative flex min-h-screen items-center overflow-hidden bg-blueprint pt-16"
-    >
-      {/* Fundo: manchas de luz em movimento lento e partículas */}
-      <div aria-hidden="true" className="hero-glow -top-24 left-[8%] size-[26rem]" />
-      <div aria-hidden="true" className="hero-glow right-[4%] bottom-0 size-[22rem] [animation-delay:-11s]" />
+    <section id="inicio" className="relative isolate flex min-h-svh items-end overflow-hidden">
+      {/* Foto de fundo em tela cheia, com aproximação lenta na entrada */}
+      <div aria-hidden="true" className="absolute inset-0 -z-10 overflow-hidden">
+        <img
+          src={profile.photo}
+          alt=""
+          width={900}
+          height={1200}
+          className="hero-photo size-full object-cover object-[center_20%] md:ml-auto md:w-[62%]"
+        />
+        {/* Degradês que fundem a foto ao fundo escuro e garantem a leitura do texto */}
+        <div className="absolute inset-0 bg-linear-to-t from-background via-background/60 to-background/10" />
+        <div className="absolute inset-0 hidden bg-linear-to-r from-background via-background/85 to-transparent md:block md:w-[70%]" />
+      </div>
+      <div aria-hidden="true" className="hero-glow -top-24 left-[8%] -z-10 size-[26rem]" />
       <Particles />
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,transparent_30%,var(--background)_80%)]" />
 
-      <div className="relative mx-auto flex w-full max-w-3xl flex-col items-center px-6 py-16 text-center">
-        <figure className="hero-in group relative w-44 sm:w-52 md:w-60">
-          <div aria-hidden="true" className="absolute -inset-3 rounded-[1.75rem] border border-primary/20" />
-          <div className="aspect-[3/4] overflow-hidden rounded-2xl border border-primary/40 shadow-card">
-            <img
-              src={profile.photo}
-              alt={`Retrato de ${profile.name}`}
-              width={900}
-              height={1200}
-              className="size-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-            />
-          </div>
-        </figure>
-
-        <p className="hero-in mt-10 font-mono text-xs tracking-[0.25em] text-primary uppercase" style={enter(120)}>
+      <div className="relative mx-auto w-full max-w-6xl px-6 pt-28 pb-24 md:pb-28">
+        <p className="hero-in font-mono text-xs tracking-[0.3em] text-primary uppercase" style={enter(200)}>
           {profile.role}
         </p>
+
         <h1
-          className="hero-in mt-4 font-display text-3xl leading-tight font-semibold text-foreground sm:text-4xl md:text-5xl"
-          style={enter(220)}
+          className="hero-in mt-4 font-display leading-[0.9] font-semibold tracking-tight text-foreground"
+          style={enter(320)}
         >
-          {profile.name}
+          <span className="sr-only">{profile.name}</span>
+          <span aria-hidden="true" className="text-gold block text-[clamp(5rem,28vw,9rem)] sm:hidden">
+            {profile.initials}
+          </span>
+          <span aria-hidden="true" className="hidden text-[clamp(4rem,10vw,8.5rem)] sm:block">
+            Pedro
+            <br />
+            <span className="text-gold">Henrique</span>
+          </span>
         </h1>
 
         {/* Leitores de tela recebem a frase completa; a versão digitada é apenas visual */}
-        <p className="hero-in mt-6 text-lg text-foreground/90 md:text-xl" style={enter(320)}>
+        <p className="hero-in mt-6 max-w-xl text-lg text-foreground/90 md:text-xl" style={enter(460)}>
           <span className="sr-only">{profile.headline}</span>
           <span aria-hidden="true">
             <span className="block min-h-[1.75em]">
@@ -78,11 +63,8 @@ export function Hero() {
             <span className="block">para desenvolver soluções inteligentes e eficientes.</span>
           </span>
         </p>
-        <p className="hero-in mt-4 max-w-xl text-muted-foreground" style={enter(420)}>
-          {profile.objective}
-        </p>
 
-        <div className="hero-in mt-9 flex flex-wrap justify-center gap-3" style={enter(520)}>
+        <div className="hero-in mt-8 flex flex-wrap gap-3" style={enter(600)}>
           <a
             href="#projetos"
             className="inline-flex items-center gap-2 rounded-md bg-primary px-5 py-3 text-sm font-medium text-primary-foreground transition hover:brightness-110 active:scale-[0.97]"
@@ -91,7 +73,7 @@ export function Hero() {
           </a>
           <a
             href="#contato"
-            className="inline-flex items-center rounded-md border border-border px-5 py-3 text-sm font-medium text-foreground transition hover:border-primary/60 hover:text-primary active:scale-[0.97]"
+            className="inline-flex items-center rounded-md border border-border bg-background/40 px-5 py-3 text-sm font-medium text-foreground backdrop-blur-sm transition hover:border-primary/60 hover:text-primary active:scale-[0.97]"
           >
             Contato
           </a>
@@ -106,28 +88,18 @@ export function Hero() {
             </a>
           )}
         </div>
-
-        <div
-          ref={diagramRef}
-          aria-hidden="true"
-          className="hero-in relative mt-14 grid w-full grid-cols-2 gap-3 sm:grid-cols-4"
-          style={enter(640)}
-        >
-          <div className="absolute top-1/2 right-6 left-6 hidden h-px bg-linear-to-r from-transparent via-primary/50 to-transparent sm:block" />
-          {blocks.map((b) => (
-            <div
-              key={b.code}
-              className="relative flex items-center gap-3 rounded-lg border border-border bg-card/80 p-3 text-left shadow-card backdrop-blur-sm transition-transform duration-300 ease-out motion-reduce:transform-none"
-              style={{ transform: `translate(calc(var(--px, 0) * ${b.depth}px), calc(var(--py, 0) * ${b.depth}px))` }}
-            >
-              <span className="grid size-9 shrink-0 place-items-center rounded-md border border-primary/40 font-mono text-xs text-primary">
-                {b.code}
-              </span>
-              <span className="font-display text-sm text-foreground">{b.label}</span>
-            </div>
-          ))}
-        </div>
       </div>
+
+      {/* Indicador de rolagem */}
+      <a
+        href="#sobre"
+        aria-label="Rolar para a próxima seção"
+        className="hero-in absolute bottom-6 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 font-mono text-[10px] tracking-[0.3em] text-muted-foreground uppercase transition hover:text-primary"
+        style={enter(900)}
+      >
+        Role
+        <span className="scroll-cue relative h-10 w-px overflow-hidden bg-border" />
+      </a>
     </section>
   );
 }

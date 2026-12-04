@@ -223,3 +223,12 @@ dialog::backdrop { background: oklch(0 0 0 / 70%); backdrop-filter: blur(4px); }
   .hero-glow, .type-caret { animation: none; }
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* Hero em tela cheia: aproximação lenta da foto (efeito Ken Burns) e indicador de rolagem */
+@keyframes hero-zoom { from { transform: scale(1.12); } to { transform: scale(1); } }
+.hero-photo { animation: hero-zoom 2.4s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes scroll-cue { 0% { transform: translateY(-100%); } 100% { transform: translateY(200%); } }
+.scroll-cue::after { content: ""; position: absolute; inset: 0; background: var(--primary); animation: scroll-cue 1.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .hero-photo, .scroll-cue::after { animation: none; }
+}

@@ -9,6 +9,8 @@ import retrato from "@/assets/perfil/pedro-henrique-retrato.jpg.asset.json";
 export const profile = {
   name: "Pedro Henrique Bispo de Oliveira",
   shortName: "Pedro Henrique",
+  /** Versão curta do nome exibida no topo em telas pequenas */
+  initials: "P.H.",
   role: "TI · Engenharia · Automação",
   headline:
     "Conecto Tecnologia da Informação, Engenharia e Automação para desenvolver soluções inteligentes e eficientes.",
