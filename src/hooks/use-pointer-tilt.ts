@@ -1,4 +1,5 @@
-import { useCallback, useRef, type PointerEvent } from "react";
+import { useCallback, useEffect, useRef, type PointerEvent } from "react";
+import { useReducedMotion } from "./use-reduced-motion";
 
 /**
  * Inclinação 3D sutil e brilho que acompanha o cursor.
@@ -7,24 +8,32 @@ import { useCallback, useRef, type PointerEvent } from "react";
  */
 export function usePointerTilt(maxDeg = 4) {
   const frame = useRef(0);
+  const reduced = useReducedMotion();
+  useEffect(() => () => cancelAnimationFrame(frame.current), []);
   const onPointerMove = useCallback(
     (e: PointerEvent<HTMLElement>) => {
-      if (e.pointerType === "touch") return;
+      if (
+        e.pointerType !== "mouse" ||
+        reduced ||
+        !window.matchMedia("(hover: hover) and (pointer: fine)").matches
+      )
+        return;
       const el = e.currentTarget;
       const { clientX, clientY } = e;
       if (frame.current) cancelAnimationFrame(frame.current);
       frame.current = requestAnimationFrame(() => {
         frame.current = 0;
         const r = el.getBoundingClientRect();
-        const x = (clientX - r.left) / r.width;
-        const y = (clientY - r.top) / r.height;
+        if (!r.width || !r.height) return;
+        const x = Math.max(0, Math.min(1, (clientX - r.left) / r.width));
+        const y = Math.max(0, Math.min(1, (clientY - r.top) / r.height));
         el.style.setProperty("--mx", `${x * 100}%`);
         el.style.setProperty("--my", `${y * 100}%`);
         el.style.setProperty("--ry", `${((x - 0.5) * maxDeg * 2).toFixed(2)}deg`);
         el.style.setProperty("--rx", `${((0.5 - y) * maxDeg * 2).toFixed(2)}deg`);
       });
     },
-    [maxDeg],
+    [maxDeg, reduced],
   );
   const onPointerLeave = useCallback((e: PointerEvent<HTMLElement>) => {
     if (frame.current) cancelAnimationFrame(frame.current);

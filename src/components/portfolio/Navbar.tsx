@@ -1,6 +1,7 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { navItems, profile } from "@/data/portfolio";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 /** Navegação fixa com destaque da seção ativa e menu para telas pequenas. */
@@ -12,7 +13,7 @@ export function Navbar() {
   const [bar, setBar] = useState<{ x: number; w: number } | null>(null);
 
   // Indicador compartilhado: desliza até o link ativo (mede posição e largura reais)
-  useIsoLayoutEffect(() => {
+  useEffect(() => {
     const measure = () => {
       const link = listRef.current?.querySelector<HTMLElement>(`a[href="#${active}"]`);
       setBar(link ? { x: link.offsetLeft + 12, w: link.offsetWidth - 24 } : null);
@@ -23,48 +24,70 @@ export function Navbar() {
   }, [active]);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    // Observa as seções para saber qual está no centro da tela
-    const observer = new IntersectionObserver(
-      (entries) =>
-        entries.forEach((en) => {
-          if (en.isIntersecting) setActive(navItems.some((n) => n.id === en.target.id) ? en.target.id : "");
-        }),
-      { rootMargin: "-45% 0px -50% 0px" },
-    );
-    // A abertura e a apresentação também são observadas, para limpar o destaque no topo
-    ["inicio", "apresentacao", ...navItems.map((n) => n.id)].forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) observer.observe(el);
-    });
+    let frame = 0;
+    const sections = ["inicio", "apresentacao", ...navItems.map((n) => n.id)]
+      .map((id) => document.getElementById(id))
+      .filter((el) => el !== null);
+    const update = () => {
+      frame = 0;
+      setScrolled(window.scrollY > 24);
+      const current = sections.filter((el) => el.getBoundingClientRect().top <= 96).at(-1);
+      const atEnd =
+        window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+      setActive(
+        atEnd ? "contato" : navItems.some((n) => n.id === current?.id) ? (current?.id ?? "") : "",
+      );
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
     return () => {
-      window.removeEventListener("scroll", onScroll);
-      observer.disconnect();
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
     };
   }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("keydown", escape);
+    return () => document.removeEventListener("keydown", escape);
+  }, [open]);
 
   return (
     <header
       className={cn(
         "fixed inset-x-0 top-0 z-40 transition-colors duration-300",
-        scrolled || open ? "border-b border-border bg-background/85 backdrop-blur-md" : "bg-transparent",
+        scrolled || open
+          ? "border-b border-border bg-background/85 backdrop-blur-md"
+          : "bg-transparent",
       )}
     >
-      <nav aria-label="Principal" className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
-        <a href="#inicio" className="font-display text-sm font-semibold tracking-wide text-foreground">
+      <nav
+        aria-label="Principal"
+        className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6"
+      >
+        <a
+          href="#inicio"
+          className="font-display text-sm font-semibold tracking-wide text-foreground"
+        >
           {profile.shortName}
           <span className="text-primary">.</span>
         </a>
-        <ul ref={listRef} className="relative hidden gap-1 md:flex">
+        <ul ref={listRef} className="relative hidden gap-1 lg:flex">
           {navItems.map((item) => (
             <li key={item.id}>
               <a
                 href={`#${item.id}`}
                 aria-current={active === item.id ? "true" : undefined}
                 className={cn(
-                  "nav-link rounded-md px-3 py-2 text-sm transition-colors hover:text-foreground",
+                  "nav-link inline-block rounded-md px-3 py-2 text-sm transition-colors hover:text-foreground",
                   active === item.id ? "text-primary" : "text-muted-foreground",
                 )}
               >
@@ -75,27 +98,37 @@ export function Navbar() {
           <li
             aria-hidden="true"
             className="nav-indicator"
-            style={{ transform: `translateX(${bar?.x ?? 0}px)`, width: bar?.w ?? 0, opacity: bar ? 1 : 0 }}
+            style={{
+              transform: `translateX(${bar?.x ?? 0}px)`,
+              width: bar?.w ?? 0,
+              opacity: bar ? 1 : 0,
+            }}
           />
         </ul>
-        <button
+        <Button
+          variant="ghost"
+          size="icon"
           type="button"
-          className="rounded-md p-2 text-foreground md:hidden"
+          className="rounded-md p-2 text-foreground lg:hidden"
           aria-label={open ? "Fechar menu" : "Abrir menu"}
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
         >
           {open ? <X className="size-5" /> : <Menu className="size-5" />}
-        </button>
+        </Button>
       </nav>
       {open && (
-        <ul className="border-t border-border px-6 py-4 md:hidden">
+        <ul className="border-t border-border px-6 py-4 lg:hidden">
           {navItems.map((item) => (
             <li key={item.id}>
               <a
                 href={`#${item.id}`}
+                aria-current={active === item.id ? "true" : undefined}
                 onClick={() => setOpen(false)}
-                className={cn("block py-3 text-base active:text-primary", active === item.id ? "text-primary" : "text-muted-foreground")}
+                className={cn(
+                  "block py-3 text-base active:text-primary",
+                  active === item.id ? "text-primary" : "text-muted-foreground",
+                )}
               >
                 {item.label}
               </a>
@@ -106,6 +139,3 @@ export function Navbar() {
     </header>
   );
 }
-
-/** useLayoutEffect no navegador e useEffect no servidor (evita aviso no SSR). */
-const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;

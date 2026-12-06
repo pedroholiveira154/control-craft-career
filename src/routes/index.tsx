@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { profile } from "@/data/portfolio";
 import { Navbar } from "@/components/portfolio/Navbar";
 import { Hero } from "@/components/portfolio/Hero";
 import { Intro } from "@/components/portfolio/Intro";
@@ -24,6 +25,8 @@ export const Route = createFileRoute("/")({
       { property: "og:description", content: description },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:image", content: profile.photo },
+      { name: "twitter:image", content: profile.photo },
     ],
   }),
   component: Index,
@@ -32,7 +35,10 @@ export const Route = createFileRoute("/")({
 function Index() {
   return (
     <>
-      <a href="#apresentacao" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-foreground">
+      <a
+        href="#apresentacao"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-foreground"
+      >
         Pular para o conteúdo
       </a>
       <Navbar />

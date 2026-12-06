@@ -1,18 +1,23 @@
 import { useEffect, useRef } from "react";
+import { useReducedMotion } from "./use-reduced-motion";
 
 /**
  * Botão magnético: o elemento é atraído suavemente pelo cursor quando ele se aproxima.
  * Usa translate3d via variáveis CSS (--mag-x/--mag-y) e requestAnimationFrame,
  * sem re-renderizar o React. Desligado em toque e com movimento reduzido.
  */
-export function useMagnetic<T extends HTMLElement>({ strength = 0.35, max = 10, radius = 70 } = {}) {
+export function useMagnetic<T extends HTMLElement>({
+  strength = 0.35,
+  max = 10,
+  radius = 70,
+} = {}) {
   const ref = useRef<T>(null);
+  const reduced = useReducedMotion();
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!fine || reduce) return;
+    if (!fine || reduced) return;
 
     let frame = 0;
     let tx = 0;
@@ -26,10 +31,10 @@ export function useMagnetic<T extends HTMLElement>({ strength = 0.35, max = 10, 
       if (!frame) frame = requestAnimationFrame(apply);
     };
     const onMove = (e: PointerEvent) => {
-      if (e.pointerType === "touch") return;
+      if (e.pointerType !== "mouse") return;
       const r = el.getBoundingClientRect();
-      const cx = r.left + r.width / 2;
-      const cy = r.top + r.height / 2;
+      const cx = r.left + r.width / 2 - tx;
+      const cy = r.top + r.height / 2 - ty;
       const dx = e.clientX - cx;
       const dy = e.clientY - cy;
       // Área de atração: o botão mais uma margem em volta
@@ -53,9 +58,11 @@ export function useMagnetic<T extends HTMLElement>({ strength = 0.35, max = 10, 
     document.addEventListener("pointerleave", reset);
     return () => {
       cancelAnimationFrame(frame);
+      el.style.setProperty("--mag-x", "0px");
+      el.style.setProperty("--mag-y", "0px");
       window.removeEventListener("pointermove", onMove);
       document.removeEventListener("pointerleave", reset);
     };
-  }, [strength, max, radius]);
+  }, [strength, max, radius, reduced]);
   return ref;
 }

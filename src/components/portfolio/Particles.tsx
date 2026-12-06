@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { useReducedMotion } from "@/hooks/use-reduced-motion";
 
 /** Partícula com profundidade: camadas mais próximas são maiores, mais claras e mais rápidas. */
 type Dot = { x: number; y: number; z: number; vx: number; vy: number; r: number; phase: number; wobble: number };
@@ -25,12 +26,13 @@ const makeDot = (w: number, h: number): Dot => {
  */
 export function Particles() {
   const ref = useRef<HTMLCanvasElement>(null);
+  const reduced = useReducedMotion();
 
   useEffect(() => {
     const canvas = ref.current;
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (reduced) { ctx.clearRect(0, 0, canvas.width, canvas.height); return; }
 
     const color = getComputedStyle(canvas).color; // dourado vindo do tema
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -59,13 +61,16 @@ export function Particles() {
       while (dots.length < target) dots.push(makeDot(w, h));
     };
 
+    let previous = 0;
     const draw = (time: number) => {
+      const delta = previous ? Math.min((time - previous) / 16.67, 2) : 1;
+      previous = time;
       ctx.clearRect(0, 0, width, height);
       ctx.fillStyle = color;
       for (const d of dots) {
         // Pequena oscilação lateral muda a direção de forma orgânica
-        d.x += d.vx + Math.sin(time / 2600 + d.phase) * d.wobble * 0.12;
-        d.y += d.vy;
+        d.x += (d.vx + Math.sin(time / 2600 + d.phase) * d.wobble * 0.12) * delta;
+        d.y += d.vy * delta;
         if (d.y < -6) {
           d.y = height + 6;
           d.x = Math.random() * width;
@@ -87,6 +92,7 @@ export function Particles() {
       if (!run && frame) {
         cancelAnimationFrame(frame);
         frame = 0;
+        previous = 0;
       }
     };
 
@@ -106,7 +112,7 @@ export function Particles() {
       ro.disconnect();
       document.removeEventListener("visibilitychange", sync);
     };
-  }, []);
+  }, [reduced]);
 
   return <canvas ref={ref} aria-hidden="true" className="pointer-events-none absolute inset-0 size-full text-primary" />;
 }

@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
+import { useAnimatedDialog } from "@/hooks/use-animated-dialog";
+import { Button } from "@/components/ui/button";
 import { Award, ExternalLink, FileText, X } from "lucide-react";
 import { certificacoes, type Certificacao } from "@/data/certificacoes";
 import { cn } from "@/lib/utils";
@@ -22,7 +24,8 @@ export function Certifications() {
     () => [...new Set(certificacoes.map((c) => c.instituicao))].sort(),
     [],
   );
-  const list = filter === "Todas" ? certificacoes : certificacoes.filter((c) => c.instituicao === filter);
+  const list =
+    filter === "Todas" ? certificacoes : certificacoes.filter((c) => c.instituicao === filter);
   // Filtros só aparecem quando a quantidade justifica
   const showFilters = institutions.length > 1 && certificacoes.length > PAGE;
 
@@ -35,15 +38,22 @@ export function Certifications() {
           <Reveal>
             <div className="flex items-center gap-4 rounded-xl border border-dashed border-border p-6 text-muted-foreground">
               <Award className="size-5 shrink-0 text-primary" />
-              <p className="text-sm">Novas certificações e cursos complementares serão publicados aqui em breve.</p>
+              <p className="text-sm">
+                Novas certificações e cursos complementares serão publicados aqui em breve.
+              </p>
             </div>
           </Reveal>
         ) : (
           <>
             {showFilters && (
-              <div role="group" aria-label="Filtrar por instituição" className="mb-8 flex flex-wrap gap-2">
+              <div
+                role="group"
+                aria-label="Filtrar por instituição"
+                className="mb-8 flex flex-wrap gap-2"
+              >
                 {["Todas", ...institutions].map((name) => (
-                  <button
+                  <Button
+                    variant="ghost"
                     key={name}
                     type="button"
                     aria-pressed={filter === name}
@@ -59,51 +69,64 @@ export function Certifications() {
                     )}
                   >
                     {name}
-                  </button>
+                  </Button>
                 ))}
               </div>
             )}
             <Reveal group>
-            <ul className="grid auto-rows-fr gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {list.slice(0, visible).map((c, i) => (
-                <li key={c.id} className="reveal-item h-full" style={stagger(i % PAGE)}>
-                  <div className="h-full">
-                    <button
-                      type="button"
-                      onClick={() => setSelected(c)}
-                      className="group flex h-full w-full flex-col overflow-hidden rounded-xl border border-border bg-card text-left transition duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-card focus-visible:border-primary focus-visible:outline-hidden active:scale-[0.98]"
-                    >
-                      <div className="aspect-[16/10] w-full overflow-hidden border-b border-border bg-muted">
-                        {c.imagem ? (
-                          <img src={c.imagem} alt="" loading="lazy" className="zoom-img size-full object-contain" />
-                        ) : (
-                          <div className="grid size-full place-items-center bg-blueprint">
-                            <Award className="size-8 text-primary/70" />
-                          </div>
-                        )}
-                      </div>
-                      <div className="flex flex-1 flex-col p-5">
-                        <p className="font-mono text-[11px] tracking-[0.15em] text-primary uppercase">
-                          {[c.instituicao, c.data].filter(Boolean).join(" · ")}
-                        </p>
-                        <h3 className="mt-2 line-clamp-2 font-display text-base font-semibold text-foreground">{c.titulo}</h3>
-                        {c.descricao && <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">{c.descricao}</p>}
-                      </div>
-                    </button>
-                  </div>
-                </li>
-              ))}
-            </ul>
+              <ul className="grid auto-rows-fr gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {list.slice(0, visible).map((c, i) => (
+                  <li key={c.id} className="reveal-item h-full" style={stagger(i % PAGE)}>
+                    <div className="h-full">
+                      <Button
+                        variant="ghost"
+                        type="button"
+                        onClick={() => setSelected(c)}
+                        className="group whitespace-normal items-stretch justify-start flex h-full w-full flex-col overflow-hidden rounded-xl border border-border bg-card text-left transition duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-card focus-visible:border-primary focus-visible:outline-hidden active:scale-[0.98]"
+                      >
+                        <div className="aspect-[16/10] w-full overflow-hidden border-b border-border bg-muted">
+                          {c.imagem ? (
+                            <img
+                              src={c.imagem}
+                              alt=""
+                              loading="lazy"
+                              className="zoom-img size-full object-contain"
+                            />
+                          ) : (
+                            <div className="grid size-full place-items-center bg-blueprint">
+                              <Award className="size-8 text-primary/70" />
+                            </div>
+                          )}
+                        </div>
+                        <div className="flex flex-1 flex-col p-5">
+                          <p className="font-mono text-[11px] tracking-[0.15em] text-primary uppercase">
+                            {[c.instituicao, c.data].filter(Boolean).join(" · ")}
+                          </p>
+                          <h3 className="mt-2 line-clamp-2 font-display text-base font-semibold text-foreground">
+                            {c.titulo}
+                          </h3>
+                          {c.descricao && (
+                            <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">
+                              {c.descricao}
+                            </p>
+                          )}
+                        </div>
+                      </Button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
             </Reveal>
             {list.length > visible && (
               <div className="mt-10 text-center">
-                <button
+                <Button
+                  variant="ghost"
                   type="button"
                   onClick={() => setVisible((v) => v + PAGE)}
                   className="rounded-md border border-border px-5 py-2.5 text-sm text-foreground transition hover:border-primary/60 hover:text-primary"
                 >
                   Mostrar mais ({list.length - visible})
-                </button>
+                </Button>
               </div>
             )}
           </>
@@ -116,48 +139,73 @@ export function Certifications() {
 
 /** Detalhes do certificado em <dialog> nativo; só mostra campos preenchidos. */
 function CertificateDialog({ cert, onClose }: { cert: Certificacao | null; onClose: () => void }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const dlg = ref.current;
-    if (!dlg) return;
-    if (cert && !dlg.open) dlg.showModal();
-    if (!cert && dlg.open) dlg.close();
-  }, [cert]);
+  const { ref, content: displayed, close } = useAnimatedDialog(cert, onClose);
 
   return (
     <dialog
       ref={ref}
-      onClose={onClose}
-      onClick={(e) => e.target === e.currentTarget && onClose()}
+      onCancel={(e) => {
+        e.preventDefault();
+        close();
+      }}
+      onClick={(e) => e.target === e.currentTarget && close()}
       aria-labelledby="cert-dialog-title"
       className="m-auto max-h-[90vh] w-[min(760px,92vw)] overflow-y-auto rounded-xl border border-border bg-card p-0 text-card-foreground"
     >
-      {cert && (
+      {displayed && (
         <div className="p-6 md:p-8">
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
               <p className="font-mono text-[11px] tracking-[0.15em] text-primary uppercase">
-                {[cert.instituicao, cert.data, cert.categoria].filter(Boolean).join(" · ")}
+                {[displayed.instituicao, displayed.data, displayed.categoria]
+                  .filter(Boolean)
+                  .join(" · ")}
               </p>
-              <h3 id="cert-dialog-title" className="mt-2 font-display text-xl font-semibold">{cert.titulo}</h3>
+              <h3 id="cert-dialog-title" className="mt-2 font-display text-xl font-semibold">
+                {displayed.titulo}
+              </h3>
             </div>
-            <button type="button" onClick={onClose} aria-label="Fechar" className="shrink-0 rounded-md p-2 text-muted-foreground hover:bg-muted hover:text-foreground">
+            <Button
+              variant="ghost"
+              type="button"
+              onClick={close}
+              aria-label="Fechar"
+              className="shrink-0 rounded-md p-2 text-muted-foreground hover:bg-muted hover:text-foreground"
+            >
               <X className="size-5" />
-            </button>
+            </Button>
           </div>
-          {cert.imagem && (
-            <img src={cert.imagem} alt={`Certificado: ${cert.titulo}`} className="mt-6 w-full rounded-lg border border-border" />
+          {displayed.imagem && (
+            <img
+              src={displayed.imagem}
+              alt={`Certificado: ${displayed.titulo}`}
+              className="mt-6 w-full rounded-lg border border-border"
+            />
           )}
-          {cert.descricao && <p className="mt-6 text-sm leading-relaxed text-muted-foreground">{cert.descricao}</p>}
-          {(cert.arquivo || cert.link) && (
+          {displayed.descricao && (
+            <p className="mt-6 text-sm leading-relaxed text-muted-foreground">
+              {displayed.descricao}
+            </p>
+          )}
+          {(displayed.arquivo || displayed.link) && (
             <div className="mt-6 flex flex-wrap gap-3">
-              {cert.arquivo && (
-                <a href={cert.arquivo} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-md border border-border px-4 py-2 text-sm hover:border-primary/60 hover:text-primary">
+              {displayed.arquivo && (
+                <a
+                  href={displayed.arquivo}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-md border border-border px-4 py-2 text-sm hover:border-primary/60 hover:text-primary"
+                >
                   <FileText className="size-4" /> Abrir arquivo
                 </a>
               )}
-              {cert.link && (
-                <a href={cert.link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:brightness-110">
+              {displayed.link && (
+                <a
+                  href={displayed.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:brightness-110"
+                >
                   <ExternalLink className="size-4" /> Validar certificado
                 </a>
               )}

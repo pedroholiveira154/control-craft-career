@@ -35,3 +35,7 @@ use the editor.
 - Code comments and README are written in PT-BR (user requirement).
 - Certificates live in src/data/certificacoes.ts as a list; the section auto-handles filters, paging and empty fields (adding one never touches components).
 - Resume buttons render only when profile.links.resume is non-empty (no broken/disabled download links).
+
+- Keep the fullscreen opening in Hero and the professional identity in Intro, using existing portfolio data, so the first screen stays uncluttered.
+- Reveal groups observe their individual items with one observer and arm hidden states only after setup, so long lists and missing browser APIs cannot leave content inaccessible.
+- Use shared reduced-motion and animated-dialog hooks for lifecycle handling, so effects respond to system preferences and dialogs preserve focus during exit.

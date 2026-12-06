@@ -12,7 +12,11 @@ export function Hero() {
   const enter = (ms: number) => ({ animationDelay: `${ms}ms` });
 
   return (
-    <section id="inicio" aria-label="Abertura" className="hero-screen relative isolate flex items-end overflow-hidden">
+    <section
+      id="inicio"
+      aria-label="Abertura"
+      className="hero-screen relative isolate flex items-end overflow-hidden"
+    >
       <div aria-hidden="true" className="absolute inset-0 -z-10 overflow-hidden">
         {/*
           Enquadramento: no celular a foto cobre a tela; a partir do tablet o contêiner
@@ -30,16 +34,18 @@ export function Hero() {
           />
         </div>
         {/* Degradês que fundem a foto ao fundo escuro e garantem a leitura do texto */}
-        <div className="absolute inset-0 bg-linear-to-t from-background via-background/55 to-background/5" />
-        <div className="absolute inset-0 hidden bg-linear-to-r from-background via-background/70 to-transparent md:block" />
+        <div className="absolute inset-0 bg-linear-to-t from-background via-background/30 to-background/5" />
+        <div className="absolute inset-0 hidden bg-linear-to-r from-background via-background/20 to-transparent md:block" />
         <div className="absolute inset-y-0 right-0 hidden w-[10%] bg-linear-to-l from-background to-transparent md:block" />
       </div>
-      <div aria-hidden="true" className="hero-glow hero-in -top-24 left-[6%] -z-10 size-[28rem]" style={enter(300)} />
-      <div aria-hidden="true" className="hero-glow hero-glow-alt hero-in right-[10%] bottom-[-8rem] -z-10 size-[22rem]" style={enter(500)} />
+      <div aria-hidden="true" className="hero-light absolute inset-0 -z-10" />
       <Particles />
 
       <div className="relative mx-auto w-full max-w-6xl px-6 pt-28 pb-32 md:pb-36">
-        <p className="hero-in font-mono text-xs tracking-[0.3em] text-primary uppercase" style={enter(700)}>
+        <p
+          className="hero-in font-mono text-xs tracking-[0.3em] text-primary uppercase"
+          style={enter(700)}
+        >
           {profile.role}
         </p>
         <p

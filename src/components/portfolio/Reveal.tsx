@@ -19,9 +19,13 @@ export function Reveal({
   delay?: number;
   group?: boolean;
 }) {
-  const ref = useReveal<HTMLDivElement>();
+  const { ref } = useReveal<HTMLDivElement>();
   return (
-    <div ref={ref} className={cn(group ? "reveal-group" : "reveal", className)} style={{ transitionDelay: `${delay}ms` }}>
+    <div
+      ref={ref}
+      className={cn(group ? "reveal-group" : "reveal", className)}
+      style={{ transitionDelay: `${delay}ms` }}
+    >
       {children}
     </div>
   );

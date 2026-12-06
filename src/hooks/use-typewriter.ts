@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useReducedMotion } from "./use-reduced-motion";
 
 /**
  * Efeito de digitação: escreve cada expressão letra a letra, pausa, apaga e passa para a próxima.
@@ -8,19 +9,22 @@ import { useEffect, useState } from "react";
  */
 export function useTypewriter(
   words: readonly string[],
-  { typeMs = 75, eraseMs = 38, holdMs = 1800, startMs = 900 } = {},
+  { typeMs = 75, eraseMs = 38, holdMs = 1800, startMs = 900, enabled = true } = {},
 ) {
   const [text, setText] = useState("");
+  const reduced = useReducedMotion();
   // Chave estável: arrays recriados com o mesmo conteúdo não reiniciam o efeito
   const key = words.join("\u0000");
 
   useEffect(() => {
     const list = key ? key.split("\u0000") : [];
     if (list.length === 0) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (reduced) {
       setText(list[0] ?? "");
       return;
     }
+    if (!enabled) return;
+    setText("");
     let word = 0;
     let size = 0;
     let erasing = false;
@@ -43,7 +47,7 @@ export function useTypewriter(
       timer = window.setTimeout(step, wait);
     }
     return () => window.clearTimeout(timer);
-  }, [key, typeMs, eraseMs, holdMs, startMs]);
+  }, [key, typeMs, eraseMs, holdMs, startMs, enabled, reduced]);
 
   return text;
 }
