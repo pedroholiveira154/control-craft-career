@@ -139,11 +139,12 @@ export function Certifications() {
 
 /** Detalhes do certificado em <dialog> nativo; só mostra campos preenchidos. */
 function CertificateDialog({ cert, onClose }: { cert: Certificacao | null; onClose: () => void }) {
-  const { ref, content: displayed, close } = useAnimatedDialog(cert, onClose);
+  const { ref, content: displayed, close, onKeyDown } = useAnimatedDialog(cert, onClose);
 
   return (
     <dialog
       ref={ref}
+      onKeyDown={onKeyDown}
       onCancel={(e) => {
         e.preventDefault();
         close();

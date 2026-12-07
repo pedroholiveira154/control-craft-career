@@ -14,11 +14,12 @@ export function ProjectDialog({
   project: Project | null;
   onClose: () => void;
 }) {
-  const { ref, content: displayed, close } = useAnimatedDialog(project, onClose);
+  const { ref, content: displayed, close, onKeyDown } = useAnimatedDialog(project, onClose);
 
   return (
     <dialog
       ref={ref}
+      onKeyDown={onKeyDown}
       onCancel={(e) => {
         e.preventDefault();
         close();

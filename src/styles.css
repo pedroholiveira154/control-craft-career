@@ -666,3 +666,21 @@ dialog[data-closing="true"]::backdrop {
     transform: none !important;
   }
 }
+
+/* Títulos e etiquetas respeitam a largura da coluna nas telas pequenas. */
+.reveal-item,
+.tilt-card {
+  min-width: 0;
+}
+.tilt-card {
+  overflow-wrap: anywhere;
+}
+.tilt-card p,
+.tilt-card li {
+  white-space: normal;
+}
+@media (max-width: 400px) {
+  .tilt-card {
+    padding: 1.25rem;
+  }
+}

@@ -20,7 +20,7 @@ export function ProjectCard({
       type="button"
       onClick={onOpen}
       {...tilt}
-      className="tilt-card group whitespace-normal items-stretch justify-start relative flex h-full w-full flex-col rounded-xl border border-border bg-card p-7 text-left shadow-card hover:border-primary/50 focus-visible:border-primary focus-visible:outline-hidden active:scale-[0.99]"
+      className="tilt-card group min-w-0 whitespace-normal items-stretch justify-start relative flex h-full w-full flex-col rounded-xl border border-border bg-card p-7 text-left shadow-card hover:border-primary/50 focus-visible:border-primary focus-visible:outline-hidden active:scale-[0.99]"
     >
       <div className="flex items-start justify-between gap-4">
         <span className="font-mono text-xs text-muted-foreground">P.0{index + 1}</span>
@@ -36,8 +36,8 @@ export function ProjectCard({
       </h3>
       <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{project.summary}</p>
       {project.highlight && (
-        <p className="mt-5 inline-flex w-fit items-center gap-2 rounded-md bg-accent px-3 py-1.5 text-xs font-medium text-accent-foreground">
-          <Trophy className="size-3.5" /> {project.highlight}
+        <p className="mt-5 inline-flex max-w-full w-fit items-center gap-2 rounded-md bg-accent px-3 py-1.5 text-xs font-medium text-accent-foreground">
+          <Trophy className="size-3.5 shrink-0" /> {project.highlight}
         </p>
       )}
       <ul className="mt-auto flex flex-wrap gap-1.5 pt-6">
