@@ -82,7 +82,8 @@ export function Certifications() {
                         variant="ghost"
                         type="button"
                         onClick={() => setSelected(c)}
-                        className="group whitespace-normal items-stretch justify-start flex h-full w-full flex-col overflow-hidden rounded-xl border border-border bg-card text-left transition duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-card focus-visible:border-primary focus-visible:outline-hidden active:scale-[0.98]"
+                        data-touch-focus
+                        className="group whitespace-normal items-stretch justify-start flex h-full w-full flex-col overflow-hidden rounded-xl border border-border bg-card text-left transition duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-card data-[active=true]:-translate-y-1 data-[active=true]:border-primary/50 data-[active=true]:shadow-card focus-visible:border-primary focus-visible:outline-hidden active:scale-[0.98]"
                       >
                         <div className="aspect-[16/10] w-full overflow-hidden border-b border-border bg-muted">
                           {c.imagem ? (

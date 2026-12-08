@@ -17,11 +17,12 @@ export function Intro() {
   const typed = useTypewriter(profile.typedAreas, { startMs: 450, enabled: visible });
   const longest = profile.typedAreas.reduce((a, b) => (a.length > b.length ? a : b), "");
   return (
-    <section
-      id="apresentacao"
-      className="section-glow relative mx-auto max-w-6xl px-6 py-28 md:py-36"
-    >
-      <div ref={ref} className="reveal-group grid gap-12 lg:grid-cols-[1.5fr_1fr] lg:items-end">
+    <section id="apresentacao" className="section-glow relative isolate">
+      {/* A seção ocupa a largura toda para a luz dourada não ser cortada nas laterais */}
+      <div
+        ref={ref}
+        className="reveal-group mx-auto grid max-w-6xl gap-12 px-6 py-28 md:py-36 lg:grid-cols-[1.5fr_1fr] lg:items-end"
+      >
         <div>
           <p
             className="reveal-item font-mono text-xs tracking-[0.25em] text-primary uppercase"

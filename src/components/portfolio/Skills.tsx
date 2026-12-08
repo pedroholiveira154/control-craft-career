@@ -24,12 +24,18 @@ export function Skills() {
 function SkillCard({ index, title, items }: { index: number; title: string; items: string[] }) {
   const tilt = usePointerTilt(2);
   return (
-    <div {...tilt} className="tilt-card group relative h-full overflow-hidden rounded-xl border border-border bg-card p-6 hover:border-primary/40">
+    <div
+      {...tilt}
+      data-touch-focus
+      className="tilt-card group relative h-full overflow-hidden rounded-xl border border-border bg-card p-6 hover:border-primary/40"
+    >
       {/* Filete dourado no topo que se acende no hover */}
       <span aria-hidden="true" className="card-topline" />
       <div className="flex items-baseline justify-between gap-4">
         <h3 className="font-display text-base font-semibold text-foreground">{title}</h3>
-        <span className="font-mono text-[11px] text-muted-foreground">{String(index + 1).padStart(2, "0")} · {items.length}</span>
+        <span className="font-mono text-[11px] text-muted-foreground">
+          {String(index + 1).padStart(2, "0")} · {items.length}
+        </span>
       </div>
       <ul className="mt-4 flex flex-wrap gap-2">
         {items.map((s) => (

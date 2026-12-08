@@ -20,11 +20,12 @@ export function ProjectCard({
       type="button"
       onClick={onOpen}
       {...tilt}
+      data-touch-focus
       className="tilt-card group min-w-0 whitespace-normal items-stretch justify-start relative flex h-full w-full flex-col rounded-xl border border-border bg-card p-7 text-left shadow-card hover:border-primary/50 focus-visible:border-primary focus-visible:outline-hidden active:scale-[0.99]"
     >
       <div className="flex items-start justify-between gap-4">
         <span className="font-mono text-xs text-muted-foreground">P.0{index + 1}</span>
-        <span className="card-arrow grid size-8 place-items-center rounded-full border border-border text-muted-foreground transition-colors duration-300 group-hover:border-primary/60 group-hover:text-primary">
+        <span className="card-arrow grid size-8 place-items-center rounded-full border border-border text-muted-foreground transition-colors duration-300 group-hover:border-primary/60 group-hover:text-primary group-data-[active=true]:border-primary/60 group-data-[active=true]:text-primary">
           <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
         </span>
       </div>

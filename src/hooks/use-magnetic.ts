@@ -2,14 +2,15 @@ import { useEffect, useRef } from "react";
 import { useReducedMotion } from "./use-reduced-motion";
 
 /**
- * Botão magnético: o elemento é atraído suavemente pelo cursor quando ele se aproxima.
+ * Botão magnético: o elemento acompanha de leve o cursor apenas enquanto ele está
+ * sobre o próprio botão (sem área externa), para nunca invadir os botões vizinhos.
  * Usa translate3d via variáveis CSS (--mag-x/--mag-y) e requestAnimationFrame,
  * sem re-renderizar o React. Desligado em toque e com movimento reduzido.
  */
 export function useMagnetic<T extends HTMLElement>({
-  strength = 0.35,
-  max = 10,
-  radius = 70,
+  strength = 0.15,
+  max = 3,
+  radius = 0,
 } = {}) {
   const ref = useRef<T>(null);
   const reduced = useReducedMotion();
@@ -37,7 +38,7 @@ export function useMagnetic<T extends HTMLElement>({
       const cy = r.top + r.height / 2 - ty;
       const dx = e.clientX - cx;
       const dy = e.clientY - cy;
-      // Área de atração: o botão mais uma margem em volta
+      // Área de atração: só o próprio botão (radius 0 por padrão)
       const inside = Math.abs(dx) < r.width / 2 + radius && Math.abs(dy) < r.height / 2 + radius;
       const clamp = (v: number) => Math.max(-max, Math.min(max, v));
       const nx = inside ? clamp(dx * strength) : 0;

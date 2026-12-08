@@ -39,3 +39,6 @@ use the editor.
 - Keep the fullscreen opening in Hero and the professional identity in Intro, using existing portfolio data, so the first screen stays uncluttered.
 - Reveal groups observe their individual items with one observer and arm hidden states only after setup, so long lists and missing browser APIs cannot leave content inaccessible.
 - Use shared reduced-motion and animated-dialog hooks for lifecycle handling, so effects respond to system preferences and dialogs preserve focus during exit.
+- Hover-only card effects get a touch equivalent through the single `useTouchFocus` listener and the `data-touch-focus` / `data-active` attributes, so touch screens keep the highlights without per-card listeners.
+- Decorative glows sit on full-width sections (content width goes on an inner wrapper) and fade to transparent at their edges, so no light is clipped at the container.
+- Magnetic movement only engages while the cursor is over the element itself and stays below the gap between neighbours, so buttons never overlap.

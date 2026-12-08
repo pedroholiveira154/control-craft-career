@@ -10,6 +10,7 @@ import { Skills } from "@/components/portfolio/Skills";
 import { Education } from "@/components/portfolio/Education";
 import { Certifications } from "@/components/portfolio/Certifications";
 import { Contact } from "@/components/portfolio/Contact";
+import { useTouchFocus } from "@/hooks/use-touch-focus";
 
 const title = "Pedro Henrique — TI, Engenharia e Automação";
 const description =
@@ -33,6 +34,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
+  useTouchFocus();
   return (
     <>
       <a
